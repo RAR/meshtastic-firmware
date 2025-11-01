@@ -804,6 +804,31 @@ void setup()
     screen_model = meshtastic_Config_DisplayConfig_OledType_OLED_SH1107; // keep dimension of 128x64
 #endif
 
+    // Map the chosen/detected screen model to a display geometry. This ensures that
+    // runtime config (or detection) controls the OLEDDISPLAY_GEOMETRY passed to
+    // the display driver.
+    switch (screen_model) {
+    case meshtastic_Config_DisplayConfig_OledType::meshtastic_Config_DisplayConfig_OledType_OLED_SH1107_128_128:
+        screen_geometry = GEOMETRY_128_128;
+        break;
+    case meshtastic_Config_DisplayConfig_OledType::meshtastic_Config_DisplayConfig_OledType_OLED_SH1107:
+        // SH1107 is used for 128x64 in some configs
+        screen_geometry = GEOMETRY_128_64;
+        break;
+    case meshtastic_Config_DisplayConfig_OledType::meshtastic_Config_DisplayConfig_OledType_OLED_SH1106:
+        screen_geometry = GEOMETRY_128_64;
+        break;
+    case meshtastic_Config_DisplayConfig_OledType::meshtastic_Config_DisplayConfig_OledType_OLED_SSD1306:
+        // Most SSD1306-based panels in this project are 128x64 by default.
+        // If you need 128x32 or other sizes, a future enhancement could add
+        // additional config enums or a width/height config field.
+        screen_geometry = GEOMETRY_128_64;
+        break;
+    default:
+        // leave the default geometry as-is
+        break;
+    }
+
 #if !MESHTASTIC_EXCLUDE_I2C
 #if !defined(ARCH_STM32WL)
     if (acc_info.type != ScanI2C::DeviceType::NONE) {

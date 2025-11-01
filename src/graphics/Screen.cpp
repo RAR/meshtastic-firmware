@@ -399,6 +399,21 @@ Screen::Screen(ScanI2C::DeviceAddress address, meshtastic_Config_DisplayConfig_O
     isAUTOOled = true;
 #endif
 
+    // If running on the Portduino/native host, allow explicit runtime override of
+    // the OLED geometry via portduino_config.displayWidth/displayHeight. This
+    // lets users specify uncommon panel sizes from YAML without changing
+    // protobufs. Apply the raw geometry to the underlying display device
+    // before initializing the UI so buffer sizes and layout are correct.
+#if ARCH_PORTDUINO
+    if (portduino_config.displayWidth && portduino_config.displayHeight) {
+        geometry = GEOMETRY_RAWMODE;
+        dispdev->setGeometry(GEOMETRY_RAWMODE, (uint16_t)portduino_config.displayWidth,
+                             (uint16_t)portduino_config.displayHeight);
+        LOG_INFO("Using explicit OLED geometry %dx%d from portduino config", portduino_config.displayWidth,
+                 portduino_config.displayHeight);
+    }
+#endif
+
     ui = new OLEDDisplayUi(dispdev);
     cmdQueue.setReader(this);
 }
